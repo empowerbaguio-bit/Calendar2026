@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMPOWER BAGUIO – 2026 Calendar</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Segoe UI",Arial,sans-serif;
+  background:linear-gradient(135deg,#3b0764,#581c87);
+  color:#fff;
+}
+
+/* NAVBAR */
+.navbar{
+  display:flex;align-items:center;gap:6px;
+  padding:8px;background:rgba(255,255,255,0.12);
+  backdrop-filter:blur(10px);overflow-x:auto;
+}
+.logo-area{display:flex;align-items:center;gap:6px}
+.logo-area img{height:30px}
+.logo-area span{font-size:11px;color:#facc15;font-weight:bold}
+
+.nav-item{
+  padding:5px 10px;border-radius:999px;
+  font-size:10px;background:rgba(255,255,255,0.18);
+  cursor:pointer;white-space:nowrap;
+}
+.nav-item.active{background:#facc15;color:#3b0764;font-weight:bold}
+
+/* HEADER */
+header{text-align:center;padding:14px 10px 6px}
+header img{height:60px}
+header h2{font-size:16px;margin:6px 0 2px}
+header p{font-size:11px;margin:0}
+
+/* MONTH NAV */
+.month-nav{display:flex;justify-content:center;gap:8px;margin:8px 0}
+.month-nav button{
+  padding:5px 12px;border:none;border-radius:18px;
+  background:#facc15;font-size:12px;font-weight:bold;
+}
+.month-title{font-size:14px;font-weight:bold;color:#fde68a}
+
+/* CALENDAR */
+.calendar-wrapper{padding:0 6px 20px}
+.calendar{background:rgba(255,255,255,0.08);border-radius:14px;padding:8px}
+.weekdays{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  font-size:9px;font-weight:bold;color:#fde68a;text-align:center;
+}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day,.empty{
+  background:rgba(0,0,0,0.25);border-radius:8px;
+  min-height:48px;padding:4px;font-size:9px;
+}
+.empty{background:transparent}
+.date{font-weight:bold;color:#fde68a}
+
+.event{
+  margin-top:2px;padding:2px 3px;border-radius:5px;
+  font-size:8px;cursor:pointer;
+}
+
+/* COLORS */
+.ALL{background:#ef4444}
+.HOL{background:#e5e7eb;color:#111;font-style:italic}
+.MEETING{background:#f5a30b}
+.NATIONAL{background:#a703f3}
+.YTH{background:#5302e9}
+.NXT{background:#0c0a11}
+.MENS{background:#3b82f6}
+.WOMEN{background:#ec4899}
+.COUPLES{background:#7c3aed}
+.WORSHIP{background:#03793e}
+.TECH{background:#10b981}
+.CHILDREN{background:#facc15;color:#111}
+.PRAYERSHIELD{background:#6366f1}
+.DREAMCENTER{background:#5ee90e}
+.MINISTRYCARE{background:#f97316}
+.USHER{background:#6b7280}
+
+
+.day:has(.HOL) .date{color:#ef4444}
+/* DONE / PAST EVENTS */
+.done{opacity:0.5;}
+
+/* ACTIVITY PANEL */
+.activity-panel{
+  margin-top:14px;
+  background:rgba(255,255,255,0.14);
+  border-radius:16px;
+  padding:12px;
+}
+.activity-panel h3{
+  font-size:13px;
+  margin:0 0 8px;
+}
+
+.activity-month{
+  margin-top:12px;
+}
+.activity-month h4{
+  font-size:11px;
+  color:#facc15;
+  margin:6px 0;
+  padding-bottom:4px;
+  border-bottom:1px dashed rgba(255,255,255,.35);
+}
+
+.activity-item{
+  display:flex;
+  gap:8px;
+  font-size:11px;
+  padding:4px 2px;
+  cursor:pointer;
+}
+.activity-item:hover{
+  background:rgba(255,255,255,.08);
+  border-radius:6px;
+}
+.activity-dot{
+  width:8px;height:8px;
+  border-radius:50%;
+  margin-top:5px;
+}
+/* ================= ACTIVITY PANEL ================= */
+.activity-panel{
+  margin-top:14px;
+  background:rgba(255,255,255,0.14);
+  border-radius:16px;
+  padding:12px;
+}
+
+.activity-header{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin-bottom:12px;
+}
+
+.activity-header h3{
+  font-size:14px;
+  margin:0;
+  color:#fde68a;
+}
+
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+}
+
+.tag{
+  font-size:9px;
+  padding:3px 7px;
+  border-radius:999px;
+  font-weight:bold;
+  color:#fff;
+}
+
+/* MODAL */
+.modal{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.6);
+  justify-content:center;align-items:center;
+}
+.modal-content{
+  background:#2a0a4e;
+  padding:16px;border-radius:14px;
+  width:90%;max-width:340px;
+}
+.modal-content h3{color:#facc15;margin-top:0}
+.modal-content p{font-size:12px;margin:6px 0}
+.close{float:right;cursor:pointer;font-size:18px}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <div class="logo-area">
+    <img src="Empower Baguio.png">
+    <span>EMPOWER BAGUIO</span>
+  </div>
+  <div class="nav-item active" data-filter="ALL">ALL</div>
+  <div class="nav-item" data-filter="MEETING">MEETING</div>
+  <div class="nav-item" data-filter="NATIONAL">NATIONAL</div>
+  <div class="nav-item" data-filter="YTH">YTH</div>
+  <div class="nav-item" data-filter="NXT">NXT</div>
+  <div class="nav-item" data-filter="COUPLES">COUPLES</div>
+  <div class="nav-item" data-filter="MENS">MENS</div>
+  <div class="nav-item" data-filter="WOMEN">WOMEN</div>
+  <div class="nav-item" data-filter="WORSHIP">WORSHIP</div>
+  <div class="nav-item" data-filter="TECH">TECH</div>
+  <div class="nav-item" data-filter="CHILDREN">CHILDREN</div>
+  <div class="nav-item" data-filter="PRAYER SHIELD">PRAYER SHIELD</div>
+  <div class="nav-item" data-filter="DREAM CENTER">DREAM CENTER</div>
+  <div class="nav-item" data-filter="USHER">USHER</div>
+  <div class="nav-item" data-filter="MINISTRY CARE">MINISTRY CARE</div>
+</div>
+
+<header>
+  <img src="Empower Baguio.png">
+  <h2>2026 Ministry Calendar</h2>
+  <p>“Disciple People, Build Nations”</p>
+</header>
+
+<div class="month-nav">
+  <button onclick="changeMonth(-1)">◀</button>
+  <div id="monthTitle" class="month-title"></div>
+  <button onclick="changeMonth(1)">▶</button>
+</div>
+
+<div class="calendar-wrapper">
+  <div class="calendar">
+    <div class="weekdays">
+      <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div>
+      <div>Thu</div><div>Fri</div><div>Sat</div>
+    </div>
+    <div id="calendarGrid" class="grid"></div>
+  </div>
+
+  <div class="activity-panel">
+    <h3>All Activities</h3>
+        <span class="tag MEETING">MEETING</span>
+        <span class="tag NATIONAL">NATIONAL</span>
+        <span class="tag YTH">YTH</span>
+        <span class="tag NXT">NXT</span>
+        <span class="tag COUPLES">COUPLES</span>
+        <span class="tag MENS">MENS</span>
+        <span class="tag WOMEN">WOMEN</span> 
+        <span class="tag WORSHIP">WORSHIP</span>   
+        <span class="tag TECH">TECH</span>
+        <span class="tag CHILDREN">CHILDREN</span>
+        <span class="tag PRAYERSHIELD">PRAYER SHIELD</span>   
+        <span class="tag DREAMCENTER">DREAM CENTER</span>
+        <span class="tag USHER">USHER</span>    
+        <span class="tag MINISTRYCARE">MINISTRY CARE</span>  
+
+    <div id="activityList"></div> 
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="detailModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">×</span>
+    <h3 id="detailTitle"></h3>
+    <p><b>Date:</b> <span id="detailDate"></span></p>
+    <p><b>Theme:</b> <span id="detailTheme"></span></p>
+    <p><b>Time:</b> <span id="detailTime"></span></p>
+    <p><b>Venue:</b> <span id="detailVenue"></span></p>
+    <p><b>About:</b> <span id="detailAbout"></span></p>
+    <p><b>Status:</b> <span id="detailStatus"></span></p>
+  </div>
+</div>
+
+<script>
+const events=[
+ /* ================= FULL 2026 EVENTS ================= */
+
+ /* ================= January ================= */
+  {d:"2026-01-01",t:"New Year’s Day",m:"HOL"},
+  {d:"2026-01-09",t:"Planning for 2026",m:"ALL", venue:"Empower Baguio"},
+  {d:"2026-01-10",t:"Planning for 2026",m:"ALL", venue:"Empower Baguio"},
+  {d:"2026-01-11",t:"National Prayer & Fasting",m:"NATIONAL",about:"Daniel’s Fast"},
+  {d:"2026-01-12",t:"National Prayer & Fasting",m:"NATIONAL",about:"Daniel’s Fast"},
+  {d:"2026-01-13",t:"National Prayer & Fasting",m:"NATIONAL",about:"Daniel’s Fast"},
+  {d:"2026-01-14",t:"National Prayer & Fasting",m:"NATIONAL",about:"Daniel’s Fast"},
+  {d:"2026-01-15",t:"National Prayer & Fasting",m:"NATIONAL",about:"Daniel’s Fast"},
+  {d:"2026-01-16",t:"National Prayer & Fasting",m:"NATIONAL",about:"Daniel’s Fast"},
+  {d:"2026-01-17",t:"National Prayer Congress",m:"NATIONAL", venue:"Tabernacle of Faith"},
+  {d:"2026-01-24",t:"EMCEE Training",m:"YTH",time:"3pm", venue:"Empower Baguio"},
+  {d:"2026-01-31",t:"Men’s Activity: Bible Study",m:"MENS",about:"Online Bible Study (once a month)"},
+
+   /* ================= February ================= */
+  {d:"2026-02-01",t:"MEETING",m:"MEETING",about:"Leaders Meeting",time:"1PM",venue:"Empower Baguio (Church)"},
+  {d:"2026-02-01",t:"Panagbenga Grand Opening",m:"HOL"},
+  {d:"2026-02-01",t:"15th year anniversary & Thanksgiving",m:"ALL",time:"9:30AM", venue:"Empower Baguio"},
+  {d:"2026-02-04",t:"Worship Team Hangout",m:"WORSHIP", about:"1st Week of February"},  
+  {d:"2026-02-14",t:"YTH Follow-up",m:"YTH"},
+  {d:"2026-02-07",t:"SOW1 Training (Youth)",m:"YTH", about:"Every Saturday(New Youth)", time:"3PM", venue:"Empower Baguio (Church)"},
+  {d:"2026-02-07",t:"Worship Team Fasting",m:"WORSHIP", time:"6-6(Water Only)"},
+  {d:"2026-02-14",t:"Valentine’s Day",m:"HOL"},
+  {d:"2026-02-15",t:"NXT Huddle",m:"NXT"},
+  {d:"2026-02-17",t:"EDSA Day (Special Working Day)",m:"HOL"},
+  {d:"2026-02-17",t:"Chinese New Year (Special Non-Working Day)",m:"HOL"},
+  {d:"2026-02-18",t:"1st Quarter Meetings",m:"NATIONAL",venue:"Mindoro"},
+  {d:"2026-02-19",t:"1st Quarter Meetings",m:"NATIONAL",venue:"Mindoro"},
+  {d:"2026-02-20",t:"1st Quarter Meetings",m:"NATIONAL",venue:"Mindoro"},
+  {d:"2026-02-21",t:"1st Quarter Meetings",m:"NATIONAL",venue:"Mindoro"},
+  {d:"2026-02-21",t:"Evangelism",m:"YTH"},
+  {d:"2026-02-22",t:"Local Youth Fellowship",m:"YTH", time:"2PM",venue:"Empower Baguio (Church)", theme:"TBA"},
+  {d:"2026-02-22",t:"1st Quarter Meetings",m:"NATIONAL",venue:"Mindoro"},
+  {d:"2026-02-23",t:"1st Quarter Meetings",m:"NATIONAL",venue:"Mindoro"},
+  {d:"2026-02-28",t:"Couples Meeting",m:"COUPLES", time:"1PM", venue:"Empower Baguio (Church)"},
+  {d:"2026-02-28",t:"Men’s Activity: Bible Study",m:"MENS",about:"Online Bible Study (once a month)"},
+
+  /* ================= March  ================= */
+  {d:"2026-03-01",t:"MEETING",m:"MEETING",about:"Leaders Meeting"},
+  {d:"2026-03-07",t:"Worship Team Fasting",m:"WORSHIP", time:"6-6(Water Only)"},
+  {d:"2026-03-14",t:"YTH Follow-up",m:"YTH"},
+  {d:"2026-03-14",t:"Men’s Retreat",m:"MENS"},
+  {d:"2026-03-20",t:"National Couples Fellowship",m:"NATIONAL",venue:"TBA"},
+  {d:"2026-03-21",t:"Tech Workshop",m:"TECH",time:"",venue:"Empower Baguio (Church)"},
+  {d:"2026-03-22",t:"Youth Worship Day",m:"WORSHIP", time:"2PM", venue:"Empower Baguio (Church)"},
+  {d:"2026-03-31",t:"Men’s Activity: Bible Study",m:"MENS",about:"Online Bible Study (once a month)"},
+
+   /* ================= April ================= */
+  {d:"2026-04-05",t:"MEETING",m:"MEETING",about:"Leaders Meeting"},
+  {d:"2026-04-04",t:"Worship Team Fasting",m:"WORSHIP", time:"6-6(Water Only)"},
+  {d:"2026-04-02",t:"Maundy Thursday",m:"HOL"},
+  {d:"2026-04-02",t:"Training & Retreat of Leaders",m:"ALL"},
+  {d:"2026-04-03",t:"Good Friday",m:"HOL"},
+  {d:"2026-04-03",t:"Training & Retreat of Leaders",m:"ALL"},
+  {d:"2026-04-04",t:"Black Saturday (Non-Working)",m:"HOL"},
+  {d:"2026-04-02",t:"Passover Observance",m:"HOL"},
+  {d:"2026-04-03",t:"Passover Observance",m:"HOL"},
+  {d:"2026-04-04",t:"Passover Observance",m:"HOL"},
+  {d:"2026-04-05",t:"Passover Observance",m:"HOL"},
+  {d:"2026-04-06",t:"Passover Observance",m:"HOL"},
+  {d:"2026-04-07",t:"Passover Observance",m:"HOL"},
+  {d:"2026-04-08",t:"Passover Observance",m:"HOL"},
+  {d:"2026-04-09",t:"Passover Observance",m:"HOL"},
+  {d:"2026-04-09",t:"Araw ng Kagitingan",m:"HOL"},
+  {d:"2026-04-09",t:"OYF (Outdoor Youth Fellowship)",m:"YTH"},
+  {d:"2026-04-11",t:"YTH Follow-up",m:"YTH"},
+  {d:"2026-04-16",t:"1st Quarter Meeting & Assessment",m:"NATIONAL"},
+  {d:"2026-04-17",t:"1st Quarter Meeting & Assessment",m:"NATIONAL"},
+  {d:"2026-04-18",t:"Youth Evangelism",m:"YTH"},
+  {d:"2026-04-30",t:"Men’s Activity: Bible Study",m:"MENS",about:"Online Bible Study (once a month)"},
+
+   /* ================= May ================= */
+  {d:"2026-05-03",t:"MEETING",m:"MEETING",about:"Leaders Meeting"},
+  {d:"2026-05-02",t:"Worship Team Fasting",m:"WORSHIP", time:"6-6(Water Only)"},
+  {d:"2026-05-01",t:"Labor day",m:"HOL"},
+  {d:"2026-05-08",t:"National Family Camp",m:"NATIONAL"},
+  {d:"2026-05-09",t:"National Family Camp",m:"NATIONAL"},
+  {d:"2026-05-10",t:"National Family Camp",m:"NATIONAL"},
+  {d:"2026-05-10",t:"Mothers Day",m:"ALL"},
+  {d:"2026-05-24",t:"NXT Huddle",m:"NXT"},
+  {d:"2026-05-31",t:"Men’s Activity: Bible Study",m:"MENS",about:"Online Bible Study (once a month)"},
+
+   /* ================= June ================= */
+  {d:"2026-06-07",t:"MEETING",m:"MEETING",about:"Leaders Meeting"},
+  {d:"2026-06-06",t:"Worship Team Fasting",m:"WORSHIP", time:"6-6(Water Only)"},
+  {d:"2026-06-12",t:"YTH & NXT Anniversary",m:"YTH",m:"NXT"},
+  {d:"2026-06-12",t:"Independence Day",m:"HOL"},
+  {d:"2026-06-13",t:"YTH Follow-up",m:"YTH"},
+  {d:"2026-06-19",t:"Bishopric Celebration",m:"NATIONAL"},
+  {d:"2026-06-20",t:"Q2 Couples Fellowship",m:"COUPLES"},
+  {d:"2026-06-21",t:"Father’s Day",m:"HOL"},
+  {d:"2026-06-27",t:"Launching Men's Fellowship",m:"MENS"},
+  {d:"2026-06-28",t:"YTH Fellowship",m:"YTH"},
+  {d:"2026-06-30",t:"Men’s Activity: Bible Study",m:"MENS",about:"Online Bible Study (once a month)"},
+
+   /* ================= July ================= */
+  {d:"2026-07-05",t:"MEETING",m:"MEETING",about:"Leaders Meeting"},
+  {d:"2026-07-04",t:"Worship Team Fasting",m:"WORSHIP", time:"6-6(Water Only)"},
+  {d:"2026-07-11",t:"Evangelism",m:"YTH"},
+  {d:"2026-07-31",t:"Men’s Activity: Bible Study",m:"MENS",about:"Online Bible Study (once a month)"},
+
+   /* ================= August ================= */
+  {d:"2026-08-02",t:"MEETING",m:"MEETING",about:"Leaders Meeting"},
+  {d:"2026-08-01",t:"Worship Team Fasting",m:"WORSHIP", time:"6-6(Water Only)"},
+  {d:"2026-08-08",t:"YTH Follow-up",m:"YTH"},
+  {d:"2026-08-21",t:"Kairos",m:"NATIONAL"},
+  {d:"2026-08-21",t:"Ninoy Aquino(non Working)",m:"HOL"},
+  {d:"2026-08-23",t:"NXT Huddle",m:"NXT"},
+  {d:"2026-08-31",t:"National Heroes day",m:"HOL"},
+  {d:"2026-08-31",t:"Men’s Activity: Bible Study",m:"MENS",about:"Online Bible Study (once a month)"},
+
+   /* ================= September ================= */
+  {d:"2026-09-06",t:"MEETING",m:"MEETING",about:"Leaders Meeting"},
+  {d:"2026-09-05",t:"Worship Team Fasting",m:"WORSHIP", time:"6-6(Water Only)"},
+  {d:"2026-09-11",t:"Rosh Hashanah",m:"HOL"},
+  {d:"2026-09-12",t:"Rosh Hashanah",m:"HOL"},
+  {d:"2026-09-12",t:"YTH Follow-up",m:"YTH"},
+  {d:"2026-09-13",t:"Rosh Hashanah",m:"HOL"},
+  {d:"2026-09-19",t:"Q3 Couples Fellowship",m:"COUPLES"},
+  {d:"2026-09-20",t:"Yom Kippur",m:"HOL"},
+  {d:"2026-09-21",t:"Yom Kippur",m:"HOL"},
+  {d:"2026-09-25",t:"Sukkot",m:"HOL"},
+  {d:"2026-09-30",t:"Men’s Activity: Bible Study",m:"MENS",about:"Online Bible Study (once a month)"},
+
+   /* ================= October ================= */
+  {d:"2026-10-04",t:"MEETING",m:"MEETING",about:"Leaders Meeting"},
+  {d:"2026-10-03",t:"Worship Team Fasting",m:"WORSHIP", time:"6-6(Water Only)"},
+  {d:"2026-10-02",t:"Sukkot",m:"HOL"},
+  {d:"2026-10-04",t:"Local Foundation Day Empower Philippines",m:"ALL"},
+  {d:"2026-10-11",t:"Pastor’s Day",m:"HOL"},
+  {d:"2026-10-17",t:"Evangelism",m:"YTH"},
+  {d:"2026-10-18",t:"youth worship day",m:"WORSHIP"},
+  {d:"2026-10-24",t:"Foundation",m:"ALL"},
+  {d:"2026-10-25",t:"31st Founding  Anniversary Empower Hong Kong",m:"NATIONAL",venue:"Empower Hong Kong"},
+  {d:"2026-10-26",t:"Pastor’s Conference",m:"NATIONAL",venue:"Empower Hong Kong"},
+  {d:"2026-10-27",t:"Pastor’s Conference",m:"NATIONAL",venue:"Empower Hong Kong"},
+  {d:"2026-10-31",t:"Men’s Activity: Bible Study",m:"MENS",about:"Online Bible Study (once a month)"},
+
+   /* ================= November ================= */
+  {d:"2026-11-01",t:"MEETING",m:"MEETING",about:"Leaders Meeting"},
+  {d:"2026-11-07",t:"Worship Team Fasting",m:"WORSHIP", time:"6-6(Water Only)"},
+  {d:"2026-11-01",t:"All Saints day (non working special day)",m:"HOL"},
+  {d:"2026-11-02",t:"All Souls day (Non working day)",m:"HOL"},
+  {d:"2026-11-14",t:"Q4 couples fellowship and retreat",m:"COUPLES"},
+  {d:"2026-11-14",t:"YTH Follow-up",m:"YTH"},
+  {d:"2026-11-29",t:"Youth Year End Party",m:"YTH"},
+  {d:"2026-11-30",t:"Bonifacio Day",m:"HOL"},
+  {d:"2026-11-30",t:"Men’s Activity: Bible Study",m:"MENS",about:"Online Bible Study (once a month)"},
+
+   /* ================= December ================= */
+  {d:"2026-12-06",t:"MEETING",m:"MEETING",about:"Leaders Meeting"},
+  {d:"2026-12-05",t:"Worship Team Fasting",m:"WORSHIP", time:"6-6(Water Only)"},
+  {d:"2026-12-08",t:"Feast of the Immaculate (Non Working)",m:"HOL"},
+  {d:"2026-12-13",t:"THANKSGIVING & CHRISTMAS PARTY",m:"ALL"},
+  {d:"2026-12-19",t:"NXT retreat",m:"NXT"},
+  {d:"2026-12-24",t:"Christmas Eve",m:"HOL"}, 
+  {d:"2026-12-25",t:"Christmas Day",m:"HOL"},
+  {d:"2026-12-30",t:"RizaL Day",m:"HOL"},
+  {d:"2026-12-31",t:"Last Day of the Year (non working)",m:"HOL"},
+  {d:"2026-12-31",t:"Men’s Activity: Bible Study",m:"MENS",about:"Online Bible Study (once a month)"},
+]
+
+// Philippine Time Today
+function todayPH(){
+  const now = new Date();
+  const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+  return new Date(utc + 8*60*60*1000);
+}
+
+let month=0, filter="ALL";
+const grid=document.getElementById("calendarGrid");
+const list=document.getElementById("activityList");
+const title=document.getElementById("monthTitle");
+
+function render(){
+  grid.innerHTML=""; list.innerHTML="";
+  title.textContent=new Date(2026,month).toLocaleString("default",{month:"long"})+" 2026";
+
+  const first=new Date(2026,month,1).getDay();
+  const days=new Date(2026,month+1,0).getDate();
+  const today=todayPH();
+
+  for(let i=0;i<first;i++) grid.innerHTML+=`<div class="empty"></div>`;
+
+  for(let d=1; d<=days; d++){
+    const ds=`2026-${String(month+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const eventDate = new Date(ds);
+    let cell=`<div class="day"><div class="date">${d}</div>`;
+    events.filter(e=>e.d===ds&&(filter==="ALL"||e.m===filter))
+      .forEach(e=>{
+        let isDone = eventDate < today;
+        if(e.m==="HOL"){
+          cell+=`<div class="event ${e.m} ${isDone?'done':''}">${e.t}</div>`;
+        } else {
+          cell+=`<div class="event ${e.m} ${isDone?'done':''}" onclick='openModal(${JSON.stringify(e)},${isDone})'>${e.t}</div>`;
+        }
+      });
+    grid.innerHTML+=cell+"</div>";
+  }
+
+const grouped={};
+events
+  .filter(e => e.m !== "HOL")
+  .filter(e => filter==="ALL" || e.m===filter)
+  .forEach(e=>{
+    const m=new Date(e.d).toLocaleString("default",{month:"long"});
+    if(!grouped[m]) grouped[m]=[];
+    grouped[m].push(e);
+  });
+
+  for(const m in grouped){
+    list.innerHTML+=`<div class="activity-month"><h4>${m}</h4></div>`;
+    grouped[m].forEach(e=>{
+      const d=new Date(e.d);
+      const isDone = d < today;
+      if(e.m==="HOL"){
+        list.innerHTML+=`
+          <div class="activity-item ${isDone?'done':''}">
+            <div class="activity-dot ${e.m}"></div>
+            <div><b>${d.getDate()}</b> – ${e.t}</div>
+          </div>`;
+      } else {
+        list.innerHTML+=`
+          <div class="activity-item ${isDone?'done':''}" onclick='openModal(${JSON.stringify(e)},${isDone})'>
+            <div class="activity-dot ${e.m}"></div>
+            <div><b>${d.getDate()}</b> – ${e.t}</div>
+          </div>`;
+      }
+    });
+  }
+}
+
+function openModal(e,isDone){
+  document.getElementById("detailTitle").textContent=e.t;
+  document.getElementById("detailDate").textContent=new Date(e.d).toDateString();
+  document.getElementById("detailTheme").textContent=e.theme||"—";
+  document.getElementById("detailTime").textContent=e.time||"—";
+  document.getElementById("detailVenue").textContent=e.venue||"—";
+  document.getElementById("detailAbout").textContent=e.about||"—";
+  document.getElementById("detailStatus").textContent=isDone ? "Done" : "Upcoming";
+  document.getElementById("detailModal").style.display="flex";
+}
+function closeModal(){document.getElementById("detailModal").style.display="none"}
+function changeMonth(s){month=(month+s+12)%12;render()}
+
+document.querySelectorAll(".nav-item").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    filter=b.dataset.filter;
+    render();
+  };
+});
+
+render();
+</script>
+
+</body>
+</html>
